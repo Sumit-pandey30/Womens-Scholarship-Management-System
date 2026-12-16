@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage & Search Students')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Registered Students</h2>
+            <p class="text-muted small mb-0">Search students by ID, name, email, course, college, or filter by marks and income</p>
+        </div>
+        <span class="badge bg-primary px-3 py-2 rounded-pill" th:text="${#lists.size(students)} + ' Students Found'">0 Students</span>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card card-portal p-3 h-100">
+                <h6 class="fw-bold mb-2"><i class="bi bi-search me-1"></i>Keyword Search</h6>
+                <form th:action="@{/admin/students}" method="get" class="d-flex gap-2">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                           placeholder="Search ID, name, email, course, or college...">
+                    <button type="submit" class="btn btn-brand btn-sm px-3">Search</button>
+                    <a th:href="@{/admin/students}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card card-portal p-3 h-100">
+                <h6 class="fw-bold mb-2"><i class="bi bi-funnel me-1"></i>Eligibility Criteria Filter</h6>
+                <form th:action="@{/admin/students}" method="get" class="row g-2 align-items-center">
+                    <div class="col-sm-4">
+                        <input type="number" step="0.01" min="0" max="100" name="minPercentage" th:value="${minPercentage}"
+                               class="form-control form-control-sm" placeholder="Min Marks %" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="number" step="0.01" min="0" name="maxIncome" th:value="${maxIncome}"
+                               class="form-control form-control-sm" placeholder="Max Income Rs." required>
+                    </div>
+                    <div class="col-sm-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-brand btn-sm flex-grow-1">Filter</button>
+                        <a th:href="@{/admin/students}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card card-portal p-3">
+        <div th:if="${#lists.isEmpty(students)}" class="text-center py-5 text-muted">
+            <i class="bi bi-people fs-2 d-block mb-2"></i>
+            No students matched your search criteria.
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(students)}">
+            <table class="table table-hover align-middle table-portal mb-0">
+                <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Email &amp; Phone</th>
+                    <th>Course &amp; College</th>
+                    <th>Family Income</th>
+                    <th>Marks %</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="st : ${students}">
+                    <td class="fw-bold" th:text="${st.studentCode}">STU1001</td>
+                    <td class="fw-semibold" th:text="${st.fullName}">Name</td>
+                    <td class="small">
+                        <div th:text="${st.email}">email</div>
+                        <div class="text-muted" th:text="${st.phoneNumber}">phone</div>
+                    </td>
+                    <td class="small">
+                        <div class="fw-semibold" th:text="${st.course}">Course</div>
+                        <div class="text-muted" th:text="${st.collegeName}">College</div>
+                    </td>
+                    <td>Rs. <span th:text="${#numbers.formatDecimal(st.annualFamilyIncome, 1, 'COMMA', 2, 'POINT')}">2,40,000.00</span></td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary-emphasis px-2 py-1"
+                              th:text="${st.academicPercentage} + '%'">84.5%</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <!-- Admin Header -->
+    <div class="hero-section p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-warning text-dark mb-2" th:text="'Administrator: ' + ${adminCode}">ADM101</span>
+                <h1 class="h3 fw-bold mb-1">Admin Control Center &mdash; <span th:text="${adminName}">Dr. Meera Sharma</span></h1>
+                <p class="mb-0 text-white-50 small">Manage scholarships, review student eligibility, approve/reject applications, and inspect system reports.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/scholarships/new}" class="btn btn-warning fw-semibold">
+                    <i class="bi bi-plus-circle me-1"></i>Add Scholarship
+                </a>
+                <a th:href="@{/admin/reports}" class="btn btn-outline-light">
+                    <i class="bi bi-bar-chart-line me-1"></i>View Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+                    <div>
+                        <div class="small text-muted">Total Students</div>
+                        <div class="h4 fw-bold mb-0" th:text="${report.totalStudents}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-award-fill"></i></div>
+                    <div>
+                        <div class="small text-muted">Scholarships</div>
+                        <div class="h4 fw-bold mb-0" th:text="${report.totalScholarships}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="small text-muted">Pending Review</div>
+                        <div class="h4 fw-bold mb-0" th:text="${report.pendingCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div>
+                    <div>
+                        <div class="small text-muted">Approved Grants</div>
+                        <div class="h5 fw-bold mb-0">
+                            Rs. <span th:text="${#numbers.formatDecimal(report.totalApprovedAmount, 1, 'COMMA', 0, 'POINT')}">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Applications Queue -->
+    <div class="card card-portal p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0">Pending Applications Queue</h5>
+                <small class="text-muted">Review eligibility and approve or reject applications directly</small>
+            </div>
+            <a th:href="@{/admin/applications}" class="btn btn-sm btn-outline-primary">All Applications</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(pendingApplications)}" class="text-center py-4 text-muted">
+            <i class="bi bi-check2-all fs-2 d-block mb-2 text-success"></i>
+            All submitted applications have been reviewed!
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(pendingApplications)}">
+            <table class="table table-hover align-middle table-portal mb-0">
+                <thead>
+                <tr>
+                    <th>App ID</th>
+                    <th>Student</th>
+                    <th>Marks &amp; Income</th>
+                    <th>Scholarship</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="app : ${pendingApplications}">
+                    <td class="fw-bold" th:text="${app.applicationCode}">APP1001</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${app.student.fullName}">Name</div>
+                        <small class="text-muted" th:text="${app.student.studentCode} + ' | ' + ${app.student.course}">STU1001</small>
+                    </td>
+                    <td class="small">
+                        <div>Marks: <strong th:text="${app.student.academicPercentage} + '%'">80%</strong></div>
+                        <div>Income: <strong>Rs. <span th:text="${#numbers.formatDecimal(app.student.annualFamilyIncome, 1, 'COMMA', 0, 'POINT')}">2,00,000</span></strong></div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${app.scholarship.scholarshipName}">Scholarship</div>
+                        <small class="text-muted" th:text="${app.scholarship.scholarshipCode}">SCH101</small>
+                    </td>
+                    <td th:text="${app.applicationDate}">2026-12-16</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-success btn-sm"
+                                    data-bs-toggle="modal" th:data-bs-target="'#dashApproveModal-' + ${app.id}">
+                                <i class="bi bi-check-lg"></i> Approve
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm"
+                                    data-bs-toggle="modal" th:data-bs-target="'#dashRejectModal-' + ${app.id}">
+                                <i class="bi bi-x-lg"></i> Reject
+                            </button>
+                        </div>
+
+                        <!-- Approve Modal -->
+                        <div class="modal fade" th:id="'dashApproveModal-' + ${app.id}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form th:action="@{/admin/applications/{id}/approve(id=${app.id})}" method="post">
+                                        <input type="hidden" name="redirectTo" value="/admin/dashboard">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Approve Application <span th:text="${app.applicationCode}"></span></h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p class="small text-muted">
+                                                Student: <strong th:text="${app.student.fullName}"></strong> |
+                                                Scholarship: <strong th:text="${app.scholarship.scholarshipName}"></strong>
+                                            </p>
+                                            <label class="form-label fw-semibold">Approval Remarks (optional)</label>
+                                            <textarea name="remarks" class="form-control" rows="3"
+                                                      placeholder="Verified eligibility criteria and academic documents."></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-success">Confirm Approval</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reject Modal -->
+                        <div class="modal fade" th:id="'dashRejectModal-' + ${app.id}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form th:action="@{/admin/applications/{id}/reject(id=${app.id})}" method="post">
+                                        <input type="hidden" name="redirectTo" value="/admin/dashboard">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Reject Application <span th:text="${app.applicationCode}"></span></h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p class="small text-muted">
+                                                Student: <strong th:text="${app.student.fullName}"></strong> |
+                                                Scholarship: <strong th:text="${app.scholarship.scholarshipName}"></strong>
+                                            </p>
+                                            <label class="form-label fw-semibold">Rejection Reason / Remarks *</label>
+                                            <textarea name="remarks" class="form-control" rows="3" required
+                                                      placeholder="Please specify reason for rejection..."></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

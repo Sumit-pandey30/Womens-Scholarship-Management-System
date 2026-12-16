@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Scholarships')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Manage Scholarships</h2>
+            <p class="text-muted small mb-0">Add, edit, or delete women's scholarship schemes</p>
+        </div>
+        <a th:href="@{/admin/scholarships/new}" class="btn btn-brand">
+            <i class="bi bi-plus-lg me-1"></i>Add New Scholarship
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(scholarships)}" class="card card-portal p-5 text-center text-muted">
+        <i class="bi bi-award fs-2 d-block mb-2"></i>
+        No scholarships configured yet. Click "Add New Scholarship" to create one.
+    </div>
+
+    <div class="card card-portal p-3" th:if="${!#lists.isEmpty(scholarships)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-portal mb-0">
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Scholarship Details</th>
+                    <th>Award Amount</th>
+                    <th>Min Marks</th>
+                    <th>Max Income</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="sch : ${scholarships}">
+                    <td class="fw-bold" th:text="${sch.scholarshipCode}">SCH101</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${sch.scholarshipName}">Name</div>
+                        <small class="text-muted d-block" th:text="${sch.description}">Description</small>
+                        <small class="text-primary-emphasis" th:text="${sch.eligibilityCriteria}">Criteria</small>
+                    </td>
+                    <td class="fw-semibold text-success">
+                        Rs. <span th:text="${#numbers.formatDecimal(sch.amount, 1, 'COMMA', 2, 'POINT')}">50,000.00</span>
+                    </td>
+                    <td th:text="${sch.minimumPercentage} + '%'">75%</td>
+                    <td>Rs. <span th:text="${#numbers.formatDecimal(sch.maxFamilyIncome, 1, 'COMMA', 0, 'POINT')}">5,00,000</span></td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/admin/scholarships/edit/{id}(id=${sch.id})}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form th:action="@{/admin/scholarships/delete/{id}(id=${sch.id})}" method="post"
+                                  class="confirm-delete-form m-0" th:data-item-name="${sch.scholarshipName}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

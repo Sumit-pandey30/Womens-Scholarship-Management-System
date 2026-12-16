@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Scholarship' : 'Add Scholarship')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-portal p-4 p-md-5">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1" th:text="${isEdit} ? 'Edit Scholarship (' + ${scholarshipForm.scholarshipCode} + ')' : 'Add New Scholarship'">
+                        Scholarship Form
+                    </h2>
+                    <p class="text-muted small mb-0">Define scholarship award amount and student eligibility thresholds.</p>
+                </div>
+
+                <form th:action="${isEdit} ? @{/admin/scholarships/edit/{id}(id=${scholarshipForm.id})} : @{/admin/scholarships/new}"
+                      th:object="${scholarshipForm}" method="post" novalidate>
+                    <input type="hidden" th:if="${isEdit}" th:field="*{id}">
+                    <input type="hidden" th:if="${isEdit}" th:field="*{scholarshipCode}">
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Scholarship Name *</label>
+                            <input type="text" th:field="*{scholarshipName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('scholarshipName')} ? 'is-invalid'"
+                                   placeholder="e.g., Women Tech Leaders Grant">
+                            <div class="invalid-feedback" th:errors="*{scholarshipName}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description *</label>
+                            <textarea th:field="*{description}" rows="3" class="form-control"
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                      placeholder="Describe the objective and beneficiaries of this scholarship"></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Award Amount (Rs.) *</label>
+                            <input type="number" step="0.01" min="1" th:field="*{amount}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'" placeholder="50000">
+                            <div class="invalid-feedback" th:errors="*{amount}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Min Academic % *</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{minimumPercentage}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('minimumPercentage')} ? 'is-invalid'" placeholder="75">
+                            <div class="invalid-feedback" th:errors="*{minimumPercentage}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Max Family Income (Rs.) *</label>
+                            <input type="number" step="0.01" min="0" th:field="*{maxFamilyIncome}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('maxFamilyIncome')} ? 'is-invalid'" placeholder="500000">
+                            <div class="invalid-feedback" th:errors="*{maxFamilyIncome}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Eligibility Criteria Summary *</label>
+                            <textarea th:field="*{eligibilityCriteria}" rows="2" class="form-control"
+                                      th:classappend="${#fields.hasErrors('eligibilityCriteria')} ? 'is-invalid'"
+                                      placeholder="e.g., Female UG/PG student with >= 75% marks and family income <= Rs. 5,00,000"></textarea>
+                            <div class="invalid-feedback" th:errors="*{eligibilityCriteria}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/admin/scholarships}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-brand px-4">
+                            <i class="bi bi-save me-1"></i><span th:text="${isEdit} ? 'Update Scholarship' : 'Save Scholarship'">Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

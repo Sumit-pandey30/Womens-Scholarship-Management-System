@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <!-- Header Card -->
+    <div class="hero-section p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-light text-dark mb-2" th:text="'Student ID: ' + ${student.studentCode}">STU1001</span>
+                <h1 class="h3 fw-bold mb-1">Welcome back, <span th:text="${student.fullName}">Student</span>!</h1>
+                <p class="mb-0 text-white-50 small">
+                    <span th:text="${student.course}">Course</span> &bull;
+                    <span th:text="${student.collegeName}">College</span> &bull;
+                    Marks: <strong class="text-white" th:text="${student.academicPercentage} + '%'">85%</strong> &bull;
+                    Income: <strong class="text-white">Rs. <span th:text="${#numbers.formatDecimal(student.annualFamilyIncome, 1, 'COMMA', 0, 'POINT')}">2,00,000</span></strong>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/student/scholarships}" class="btn btn-light text-dark fw-semibold">
+                    <i class="bi bi-award me-1"></i>Browse Scholarships
+                </a>
+                <a th:href="@{/student/eligibility}" class="btn btn-outline-light">
+                    <i class="bi bi-check2-circle me-1"></i>Check Eligibility
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-patch-check"></i></div>
+                    <div>
+                        <div class="small text-muted">Eligible Schemes</div>
+                        <div class="h4 fw-bold mb-0">
+                            <span th:text="${eligibleCount}">0</span> / <span th:text="${totalScholarships}">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="small text-muted">Pending</div>
+                        <div class="h4 fw-bold mb-0" th:text="${pendingCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></div>
+                    <div>
+                        <div class="small text-muted">Approved</div>
+                        <div class="h4 fw-bold mb-0" th:text="${approvedCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-x-circle"></i></div>
+                    <div>
+                        <div class="small text-muted">Rejected</div>
+                        <div class="h4 fw-bold mb-0" th:text="${rejectedCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Recent Applications -->
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card card-portal p-4 h-100">
+                <h5 class="fw-bold mb-3">Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a th:href="@{/student/scholarships(filter='eligible')}" class="btn btn-brand text-start">
+                        <i class="bi bi-stars me-2"></i>View Eligible Scholarships
+                    </a>
+                    <a th:href="@{/student/eligibility}" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-calculator me-2"></i>Run Eligibility Checker
+                    </a>
+                    <a th:href="@{/student/applications}" class="btn btn-outline-secondary text-start">
+                        <i class="bi bi-file-earmark-check me-2"></i>Track My Applications
+                    </a>
+                    <a th:href="@{/student/profile}" class="btn btn-outline-dark text-start">
+                        <i class="bi bi-pencil-square me-2"></i>Manage My Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card card-portal p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Recent Applications</h5>
+                    <a th:href="@{/student/applications}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(applications)}" class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    You haven't applied for any scholarship yet.
+                    <div class="mt-2">
+                        <a th:href="@{/student/scholarships}" class="btn btn-sm btn-brand">Explore Scholarships</a>
+                    </div>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(applications)}">
+                    <table class="table table-hover align-middle table-portal mb-0">
+                        <thead>
+                        <tr>
+                            <th>App ID</th>
+                            <th>Scholarship</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applications}">
+                            <td class="fw-semibold" th:text="${app.applicationCode}">APP1001</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${app.scholarship.scholarshipName}">Name</div>
+                                <small class="text-muted" th:text="${app.scholarship.scholarshipCode}">SCH101</small>
+                            </td>
+                            <td th:text="${app.applicationDate}">2026-12-16</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1"
+                                      th:classappend="'badge-status-' + ${app.status}"
+                                      th:text="${app.status}">PENDING</span>
+                            </td>
+                            <td class="small text-muted" th:text="${app.adminRemarks}">Remarks</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

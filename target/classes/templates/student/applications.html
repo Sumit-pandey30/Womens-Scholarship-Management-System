@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Applications')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Scholarship Applications</h2>
+            <p class="text-muted small mb-0">Track submission status and admin review remarks in real time</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge badge-status-PENDING px-3 py-2">Pending: <span th:text="${pendingCount}">0</span></span>
+            <span class="badge badge-status-APPROVED px-3 py-2">Approved: <span th:text="${approvedCount}">0</span></span>
+            <span class="badge badge-status-REJECTED px-3 py-2">Rejected: <span th:text="${rejectedCount}">0</span></span>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(applications)}" class="card card-portal p-5 text-center text-muted">
+        <i class="bi bi-file-earmark-x fs-1 mb-2 d-block"></i>
+        <h5>No Applications Submitted Yet</h5>
+        <p class="small mb-3">Explore eligible women's scholarships and submit your first application.</p>
+        <div>
+            <a th:href="@{/student/scholarships}" class="btn btn-brand">Browse Scholarships</a>
+        </div>
+    </div>
+
+    <div class="card card-portal p-3" th:if="${!#lists.isEmpty(applications)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-portal mb-0">
+                <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Scholarship</th>
+                    <th>Award Amount</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                    <th>Admin Remarks</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="app : ${applications}">
+                    <td class="fw-bold" th:text="${app.applicationCode}">APP1001</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${app.scholarship.scholarshipName}">Scholarship Name</div>
+                        <small class="text-muted" th:text="${app.scholarship.scholarshipCode}">SCH101</small>
+                    </td>
+                    <td class="fw-semibold text-success">
+                        Rs. <span th:text="${#numbers.formatDecimal(app.scholarship.amount, 1, 'COMMA', 2, 'POINT')}">50,000.00</span>
+                    </td>
+                    <td th:text="${app.applicationDate}">2026-12-16</td>
+                    <td>
+                        <span class="badge rounded-pill px-3 py-2"
+                              th:classappend="'badge-status-' + ${app.status}"
+                              th:text="${app.status}">PENDING</span>
+                    </td>
+                    <td class="small" th:text="${app.adminRemarks}">Remarks</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

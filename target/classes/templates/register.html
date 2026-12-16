@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-portal p-4 p-md-5">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1"><i class="bi bi-person-plus-fill text-primary me-2"></i>Student Registration</h2>
+                    <p class="text-muted small mb-0">Create your Women's Scholarship Portal account to check eligibility and apply online.</p>
+                </div>
+
+                <form th:action="@{/register}" th:object="${studentForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" placeholder="e.g., Sneha Patel">
+                            <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email Address *</label>
+                            <input type="email" th:field="*{email}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" placeholder="name@college.edu">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Password (min 6 chars) *</label>
+                            <input type="password" th:field="*{password}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" placeholder="Minimum 6 characters">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number (10 digits) *</label>
+                            <input type="text" th:field="*{phoneNumber}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid'" placeholder="9876543210">
+                            <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Course *</label>
+                            <input type="text" th:field="*{course}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('course')} ? 'is-invalid'" placeholder="e.g., B.Tech CSE">
+                            <div class="invalid-feedback" th:errors="*{course}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">College Name *</label>
+                            <input type="text" th:field="*{collegeName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('collegeName')} ? 'is-invalid'" placeholder="e.g., NIT Surat">
+                            <div class="invalid-feedback" th:errors="*{collegeName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Annual Family Income (Rs.) *</label>
+                            <input type="number" step="0.01" min="0" th:field="*{annualFamilyIncome}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('annualFamilyIncome')} ? 'is-invalid'" placeholder="e.g., 250000">
+                            <div class="invalid-feedback" th:errors="*{annualFamilyIncome}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Academic Percentage (0 - 100) *</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{academicPercentage}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('academicPercentage')} ? 'is-invalid'" placeholder="e.g., 82.5">
+                            <div class="invalid-feedback" th:errors="*{academicPercentage}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-2">
+                        <span class="small text-muted">Already registered? <a th:href="@{/login}">Login here</a></span>
+                        <button type="submit" class="btn btn-brand px-4 py-2 fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i>Register Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

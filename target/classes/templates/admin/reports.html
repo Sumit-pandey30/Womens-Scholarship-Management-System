@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('System Reports')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Scholarship Analytics &amp; Summary Report</h2>
+            <p class="text-muted small mb-0">Live system statistics generated directly from MySQL records</p>
+        </div>
+        <button type="button" class="btn btn-outline-dark no-print" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Print Report
+        </button>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-lg-2">
+            <div class="card stat-card p-3 text-center h-100">
+                <div class="small text-muted">Students</div>
+                <div class="h3 fw-bold mb-0" th:text="${report.totalStudents}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card stat-card p-3 text-center h-100">
+                <div class="small text-muted">Scholarships</div>
+                <div class="h3 fw-bold mb-0" th:text="${report.totalScholarships}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card stat-card p-3 text-center h-100">
+                <div class="small text-muted">Applications</div>
+                <div class="h3 fw-bold mb-0" th:text="${report.totalApplications}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card stat-card p-3 text-center h-100">
+                <div class="small text-muted">Pending</div>
+                <div class="h3 fw-bold text-warning mb-0" th:text="${report.pendingCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card stat-card p-3 text-center h-100">
+                <div class="small text-muted">Approved</div>
+                <div class="h3 fw-bold text-success mb-0" th:text="${report.approvedCount}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card stat-card p-3 text-center h-100">
+                <div class="small text-muted">Rejected</div>
+                <div class="h3 fw-bold text-danger mb-0" th:text="${report.rejectedCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial & Student Averages -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-portal p-4 h-100">
+                <div class="small text-muted">Total Approved Grant Committed</div>
+                <div class="h3 fw-bold text-success mt-1">
+                    Rs. <span th:text="${#numbers.formatDecimal(report.totalApprovedAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-portal p-4 h-100">
+                <div class="small text-muted">Average Student Percentage</div>
+                <div class="h3 fw-bold text-primary mt-1">
+                    <span th:text="${#numbers.formatDecimal(report.averagePercentage, 1, 'NONE', 2, 'POINT')}">0.00</span>%
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-portal p-4 h-100">
+                <div class="small text-muted">Average Student Family Income</div>
+                <div class="h3 fw-bold text-dark mt-1">
+                    Rs. <span th:text="${#numbers.formatDecimal(report.averageFamilyIncome, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scholarship-wise Breakdown Table -->
+    <div class="card card-portal p-4">
+        <h5 class="fw-bold mb-3">Scholarship-wise Application Breakdown</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-portal mb-0">
+                <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Scholarship Name</th>
+                    <th>Award Amount</th>
+                    <th>Total Apps</th>
+                    <th>Pending</th>
+                    <th>Approved</th>
+                    <th>Rejected</th>
+                    <th>Approved Disbursement</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${report.scholarshipStats}">
+                    <td class="fw-bold" th:text="${row.scholarshipCode}">SCH101</td>
+                    <td class="fw-semibold" th:text="${row.scholarshipName}">Name</td>
+                    <td>Rs. <span th:text="${#numbers.formatDecimal(row.awardAmount, 1, 'COMMA', 0, 'POINT')}">50,000</span></td>
+                    <td class="fw-bold" th:text="${row.totalApplications}">0</td>
+                    <td><span class="badge badge-status-PENDING" th:text="${row.pendingCount}">0</span></td>
+                    <td><span class="badge badge-status-APPROVED" th:text="${row.approvedCount}">0</span></td>
+                    <td><span class="badge badge-status-REJECTED" th:text="${row.rejectedCount}">0</span></td>
+                    <td class="fw-semibold text-success">
+                        Rs. <span th:text="${#numbers.formatDecimal(row.approvedDisbursement, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

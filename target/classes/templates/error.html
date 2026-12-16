@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card card-portal p-5 text-center">
+                <div class="stat-icon bg-danger-subtle text-danger mx-auto mb-3">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-2" th:text="${errorTitle ?: 'Something Went Wrong'}">Error</h2>
+                <p class="text-muted mb-4" th:text="${errorMessage ?: message ?: 'An unexpected error occurred while processing your request.'}">
+                    Error details
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a th:href="@{/}" class="btn btn-brand">Return Home</a>
+                    <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Go Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse Scholarships')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Available Scholarships</h2>
+            <p class="text-muted small mb-0">
+                Showing eligibility for your profile:
+                <strong th:text="${student.academicPercentage} + '%'">80%</strong> marks &bull;
+                <strong>Rs. <span th:text="${#numbers.formatDecimal(student.annualFamilyIncome, 1, 'COMMA', 0, 'POINT')}">2,00,000</span></strong> income
+            </p>
+        </div>
+
+        <div class="btn-group" role="group">
+            <a th:href="@{/student/scholarships(filter='all')}" class="btn btn-sm"
+               th:classappend="${activeFilter == 'all'} ? 'btn-brand' : 'btn-outline-primary'">
+                All Scholarships
+            </a>
+            <a th:href="@{/student/scholarships(filter='eligible')}" class="btn btn-sm"
+               th:classappend="${activeFilter == 'eligible'} ? 'btn-brand' : 'btn-outline-primary'">
+                Eligible For Me
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(scholarships)}" class="card card-portal p-5 text-center text-muted">
+        <i class="bi bi-search fs-2 mb-2 d-block"></i>
+        No scholarships matched this filter.
+        <div class="mt-3" th:if="${activeFilter == 'eligible'}">
+            <a th:href="@{/student/scholarships(filter='all')}" class="btn btn-sm btn-outline-primary">View All Scholarships</a>
+        </div>
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(scholarships)}">
+        <div class="col-md-6 col-lg-4" th:each="sch : ${scholarships}">
+            <div class="card card-portal h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis" th:text="${sch.scholarshipCode}">SCH101</span>
+                        <span th:if="${sch.isEligible(student)}" class="badge bg-success-subtle text-success-emphasis">
+                            <i class="bi bi-check-circle-fill me-1"></i>ELIGIBLE
+                        </span>
+                        <span th:unless="${sch.isEligible(student)}" class="badge bg-danger-subtle text-danger-emphasis">
+                            <i class="bi bi-x-circle-fill me-1"></i>NOT ELIGIBLE
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold mb-1" th:text="${sch.scholarshipName}">Name</h5>
+                    <div class="text-success fw-bold fs-5 mb-2">
+                        Rs. <span th:text="${#numbers.formatDecimal(sch.amount, 1, 'COMMA', 2, 'POINT')}">50,000.00</span>
+                    </div>
+                    <p class="small text-muted mb-3" th:text="${sch.description}">Description</p>
+
+                    <div class="bg-light rounded-3 p-2 mb-3 small">
+                        <div><strong>Min Marks:</strong> <span th:text="${sch.minimumPercentage} + '%'">75%</span></div>
+                        <div><strong>Max Income:</strong> Rs. <span th:text="${#numbers.formatDecimal(sch.maxFamilyIncome, 1, 'COMMA', 0, 'POINT')}">5,00,000</span></div>
+                        <div class="text-muted mt-1" th:text="${sch.eligibilityCriteria}">Criteria</div>
+                    </div>
+
+                    <div th:unless="${sch.isEligible(student)}" class="alert alert-danger py-2 px-2 small mb-3">
+                        <span th:text="${sch.getIneligibilityReason(student)}">Reason</span>
+                    </div>
+
+                    <div class="mt-auto">
+                        <!-- Already applied -->
+                        <div th:if="${appliedMap.containsKey(sch.id)}" class="d-grid">
+                            <a th:href="@{/student/applications}" class="btn btn-outline-secondary btn-sm">
+                                Applied (<span th:text="${appliedMap.get(sch.id).status}">PENDING</span>) &mdash; View Status
+                            </a>
+                        </div>
+
+                        <!-- Not applied & eligible -->
+                        <form th:if="${!appliedMap.containsKey(sch.id) and sch.isEligible(student)}"
+                              th:action="@{/student/apply/{id}(id=${sch.id})}" method="post" class="d-grid">
+                            <button type="submit" class="btn btn-brand btn-sm fw-semibold">
+                                <i class="bi bi-send-fill me-1"></i>Apply Now
+                            </button>
+                        </form>
+
+                        <!-- Not applied & not eligible -->
+                        <button th:if="${!appliedMap.containsKey(sch.id) and !sch.isEligible(student)}"
+                                type="button" class="btn btn-outline-secondary btn-sm w-100" disabled>
+                            Not Eligible to Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

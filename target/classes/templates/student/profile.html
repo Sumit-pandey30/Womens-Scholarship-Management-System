@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Profile')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <!-- Left Summary Card -->
+        <div class="col-lg-4">
+            <div class="card card-portal p-4 h-100">
+                <div class="text-center mb-3">
+                    <div class="stat-icon bg-primary-subtle text-primary mx-auto mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1" th:text="${student.fullName}">Name</h4>
+                    <span class="badge bg-primary-subtle text-primary-emphasis" th:text="${student.studentCode}">STU1001</span>
+                </div>
+                <hr>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted">Email:</dt>
+                    <dd class="col-7 text-break" th:text="${student.email}">email</dd>
+                    <dt class="col-5 text-muted">Phone:</dt>
+                    <dd class="col-7" th:text="${student.phoneNumber}">9876543210</dd>
+                    <dt class="col-5 text-muted">Course:</dt>
+                    <dd class="col-7" th:text="${student.course}">B.Tech CSE</dd>
+                    <dt class="col-5 text-muted">College:</dt>
+                    <dd class="col-7" th:text="${student.collegeName}">College</dd>
+                    <dt class="col-5 text-muted">Income:</dt>
+                    <dd class="col-7">Rs. <span th:text="${#numbers.formatDecimal(student.annualFamilyIncome, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+                    <dt class="col-5 text-muted">Percentage:</dt>
+                    <dd class="col-7" th:text="${student.academicPercentage} + '%'">80%</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Update Form -->
+        <div class="col-lg-8">
+            <div class="card card-portal p-4">
+                <h4 class="fw-bold mb-1"><i class="bi bi-pencil-square text-primary me-2"></i>Update Profile</h4>
+                <p class="text-muted small mb-4">Keeping your academic percentage and family income accurate ensures real-time eligibility results.</p>
+
+                <form th:action="@{/student/profile}" th:object="${profileForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number (10 digits) *</label>
+                            <input type="text" th:field="*{phoneNumber}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('phoneNumber')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Course *</label>
+                            <input type="text" th:field="*{course}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('course')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{course}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">College Name *</label>
+                            <input type="text" th:field="*{collegeName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('collegeName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{collegeName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Annual Family Income (Rs.) *</label>
+                            <input type="number" step="0.01" min="0" th:field="*{annualFamilyIncome}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('annualFamilyIncome')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{annualFamilyIncome}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Academic Percentage (0 - 100) *</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{academicPercentage}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('academicPercentage')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{academicPercentage}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">New Password (optional)</label>
+                            <input type="password" th:field="*{newPassword}" class="form-control"
+                                   placeholder="Leave blank to keep your current password (min 6 chars if changing)">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/student/dashboard}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                        <button type="submit" class="btn btn-brand px-4">
+                            <i class="bi bi-save me-1"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
